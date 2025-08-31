@@ -1,0 +1,214 @@
+{
+  "name": "Products API",
+  "item": [
+    {
+      "name": "Get All Products",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{api_url}}/products",
+          "host": ["{{api_url}}"],
+          "path": ["products"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', () => {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Response is an array', () => {",
+              "  const responseJson = pm.response.json();",
+              "  pm.expect(responseJson.data).to.be.an('array');",
+              "});",
+              "",
+              "pm.test('Products have required fields', () => {",
+              "  const responseJson = pm.response.json();",
+              "  if (responseJson.data.length > 0) {",
+              "    const product = responseJson.data[0];",
+              "    pm.expect(product).to.have.property('id');",
+              "    pm.expect(product).to.have.property('name');",
+              "    pm.expect(product).to.have.property('price');",
+              "    pm.expect(product).to.have.property('stock_quantity');",
+              "  }",
+              "});",
+              "",
+              "pm.test('Response time is acceptable', () => {",
+              "  pm.expect(pm.response.responseTime).to.be.below(2000);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create Product",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Test Product {{$randomProductName}}\",\n  \"description\": \"Test product description\",\n  \"category_id\": 1,\n  \"supplier_id\": 1,\n  \"price\": {{$randomPrice}},\n  \"stock_quantity\": {{$randomInt}},\n  \"min_stock_level\": 5\n}"
+        },
+        "url": {
+          "raw": "{{api_url}}/products",
+          "host": ["{{api_url}}"],
+          "path": ["products"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 201', () => {",
+              "  pm.response.to.have.status(201);",
+              "});",
+              "",
+              "pm.test('Product created successfully', () => {",
+              "  const responseJson = pm.response.json();",
+              "  pm.expect(responseJson.success).to.be.true;",
+              "  pm.expect(responseJson.data).to.have.property('product');",
+              "});",
+              "",
+              "pm.test('Created product has ID', () => {",
+              "  const responseJson = pm.response.json();",
+              "  pm.expect(responseJson.data.product).to.have.property('id');",
+              "  pm.environment.set('created_product_id', responseJson.data.product.id);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get Product by ID",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{api_url}}/products/{{created_product_id}}",
+          "host": ["{{api_url}}"],
+          "path": ["products", "{{created_product_id}}"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', () => {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Product data is correct', () => {",
+              "  const responseJson = pm.response.json();",
+              "  pm.expect(responseJson.data.product).to.have.property('id');",
+              "  pm.expect(responseJson.data.product.id).to.equal(parseInt(pm.environment.get('created_product_id')));",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update Product",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Updated Test Product\",\n  \"description\": \"Updated description\",\n  \"price\": 99.99,\n  \"stock_quantity\": 50\n}"
+        },
+        "url": {
+          "raw": "{{api_url}}/products/{{created_product_id}}",
+          "host": ["{{api_url}}"],
+          "path": ["products", "{{created_product_id}}"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', () => {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Product updated successfully', () => {",
+              "  const responseJson = pm.response.json();",
+              "  pm.expect(responseJson.success).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete Product",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{api_url}}/products/{{created_product_id}}",
+          "host": ["{{api_url}}"],
+          "path": ["products", "{{created_product_id}}"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', () => {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Product deleted successfully', () => {",
+              "  const responseJson = pm.response.json();",
+              "  pm.expect(responseJson.success).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

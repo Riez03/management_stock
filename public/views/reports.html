@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports - Stockify</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="bg-gray-50 font-sans">
+    <div x-data="reportsApp()" x-init="init()">
+        <!-- Navigation -->
+        <nav class="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-40">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between h-16">
+                    <!-- Left side -->
+                    <div class="flex items-center">
+                        <div class="flex items-center space-x-3">
+                            <div class="h-8 w-8 bg-blue-600 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-boxes text-white text-sm"></i>
+                            </div>
+                            <h1 class="text-xl font-bold text-gray-800">Stockify</h1>
+                        </div>
+                    </div>
+
+                    <!-- Navigation Links -->
+                    <div class="hidden md:flex items-center space-x-1">
+                        <a href="/views/dashboard.html" 
+                           class="text-gray-600 hover:text-gray-900 hover:bg-gray-50 px-4 py-2 rounded-lg text-sm font-medium transition duration-200 border">
+                            <i class="fas fa-chart-line mr-2"></i>Dashboard
+                        </a>
+                        <a href="/views/products.html" 
+                           class="text-gray-600 hover:text-gray-900 hover:bg-gray-50 px-4 py-2 rounded-lg text-sm font-medium transition duration-200 border">
+                            <i class="fas fa-box mr-2"></i>Products
+                        </a>
+                        <a href="/views/categories.html" 
+                           class="text-gray-600 hover:text-gray-900 hover:bg-gray-50 px-4 py-2 rounded-lg text-sm font-medium transition duration-200 border">
+                            <i class="fas fa-tags mr-2"></i>Categories
+                        </a>
+                        <a href="/views/suppliers.html" 
+                           class="text-gray-600 hover:text-gray-900 hover:bg-gray-50 px-4 py-2 rounded-lg text-sm font-medium transition duration-200 border">
+                            <i class="fas fa-truck mr-2"></i>Suppliers
+                        </a>
+                        <a href="/views/users.html" 
+                           class="text-gray-600 hover:text-gray-900 hover:bg-gray-50 px-4 py-2 rounded-lg text-sm font-medium transition duration-200 border">
+                            <i class="fas fa-users mr-2"></i>Users
+                        </a>
+                        <a href="/views/reports.html" 
+                           class="nav-active px-4 py-2 rounded-lg text-sm font-medium transition duration-200 border">
+                            <i class="fas fa-chart-bar mr-2"></i>Reports
+                        </a>
+                    </div>
+
+                    <!-- Right side -->
+                    <div class="flex items-center space-x-4">
+                        <button @click="logout()" 
+                                class="text-red-600 hover:text-red-800 hover:bg-red-50 px-3 py-2 rounded-lg transition duration-200">
+                            <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="text-center py-12">
+                <i class="fas fa-chart-bar text-gray-400 text-6xl mb-4"></i>
+                <h3 class="text-lg font-medium text-gray-900 mb-2">Reports Coming Soon</h3>
+                <p class="text-gray-500">Report features will be available soon.</p>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        function reportsApp() {
+            return {
+                init() {
+                    this.checkAuth();
+                },
+
+                checkAuth() {
+                    const token = localStorage.getItem('token');
+                    if (!token) {
+                        window.location.href = '/views/login.html';
+                        return;
+                    }
+                },
+
+                logout() {
+                    localStorage.removeItem('token');
+                    localStorage.removeItem('user');
+                    window.location.href = '/views/login.html';
+                }
+            };
+        }
+    </script>
+</body>
+</html>
+

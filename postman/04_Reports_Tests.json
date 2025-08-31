@@ -1,0 +1,116 @@
+{
+  "name": "Reports & Analytics",
+  "item": [
+    {
+      "name": "Dashboard Stats",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{api_url}}/reports/dashboard",
+          "host": ["{{api_url}}"],
+          "path": ["reports", "dashboard"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', () => {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Dashboard stats returned', () => {",
+              "  const responseJson = pm.response.json();",
+              "  pm.expect(responseJson.data).to.have.property('totalProducts');",
+              "  pm.expect(responseJson.data).to.have.property('totalCategories');",
+              "  pm.expect(responseJson.data).to.have.property('totalSuppliers');",
+              "  pm.expect(responseJson.data).to.have.property('lowStockProducts');",
+              "});",
+              "",
+              "pm.test('Stats are numbers', () => {",
+              "  const responseJson = pm.response.json();",
+              "  pm.expect(responseJson.data.totalProducts).to.be.a('number');",
+              "  pm.expect(responseJson.data.totalCategories).to.be.a('number');",
+              "  pm.expect(responseJson.data.totalSuppliers).to.be.a('number');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Low Stock Report",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{api_url}}/reports/low-stock",
+          "host": ["{{api_url}}"],
+          "path": ["reports", "low-stock"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', () => {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Low stock products returned', () => {",
+              "  const responseJson = pm.response.json();",
+              "  pm.expect(responseJson.data).to.be.an('array');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Export Products (Excel)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{api_url}}/reports/export/products",
+          "host": ["{{api_url}}"],
+          "path": ["reports", "export", "products"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', () => {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Excel file returned', () => {",
+              "  pm.expect(pm.response.headers.get('Content-Type')).to.include('application/vnd.openxmlformats');",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
