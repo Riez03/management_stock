@@ -29,16 +29,13 @@ app.get('/', (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
-app.get('/views/:page', (req, res) => {
-    res.sendFile(path.join(__dirname, 'public', 'views', req.params.page));
-});
-
 // Catch all handler
 app.get('*', (req, res) => {
     if (req.path.startsWith('/api/')) {
         return res.status(404).json({ message: 'API endpoint not found' });
     }
-    res.redirect('/views/login.html');
+    // Redirect to the main page, which will then handle redirecting to login
+    res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
 // Error handling middleware
@@ -57,14 +54,20 @@ async function startServer() {
         console.log('Connecting to database...');
         await sequelize.authenticate();
         console.log('✅ Database connected successfully.');
-        
+
         app.listen(PORT, () => {
             console.log(`🚀 Server running on http://localhost:${PORT}`);
         });
     } catch (error) {
         console.error('❌ Unable to start server:', error);
-        process.exit(1);
+        // Don't exit on Vercel, just log the error
+        if (process.env.NODE_ENV !== 'production') {
+            process.exit(1);
+        }
     }
 }
 
-startServer();
+startServer(); // This will run for local development
+
+// Export the app for Vercel
+module.exports = app;
